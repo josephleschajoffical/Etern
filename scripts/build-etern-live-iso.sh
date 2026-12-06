@@ -6,7 +6,7 @@
 # Va eseguito come root su Debian 13 (anche in un container "debian:trixie"
 # avviato con --privileged), con rete e almeno 20 GB liberi.
 # Legge le immagini da ../assets e la configurazione da ../live.
-# Risultato: Etern-Security-OS-1.0-amd64-live.iso e il file .sha256 nella radice.
+# Risultato: etern-security-os-1.0-amd64.iso e il file .sha256 nella radice.
 # ==============================================================================
 set -e
 
@@ -14,7 +14,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 ASSETS_DIR="${REPO_DIR}/assets"
 WORK_DIR="/var/tmp/etern-build"
-OUTPUT_ISO="${REPO_DIR}/Etern-Security-OS-1.0-amd64-live.iso"
+OUTPUT_ISO="${REPO_DIR}/etern-security-os-1.0-amd64.iso"
 
 if [ "$(id -u)" -ne 0 ]; then
     echo "Errore: eseguire come root." >&2
