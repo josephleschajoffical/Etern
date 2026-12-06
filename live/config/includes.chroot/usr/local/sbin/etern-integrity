@@ -1,0 +1,33 @@
+#!/bin/sh
+# Etern - controllo dell'integrita' dei file con aide.
+# La prima volta memorizza com'erano i file; poi li confronta e segnala le modifiche.
+[ "$(id -u)" -eq 0 ] || { echo "Esegui con sudo." >&2; exit 1; }
+command -v aide >/dev/null 2>&1 || { echo "aide non installato."; exit 0; }
+CONF=/etc/aide/aide.conf
+DB=/var/lib/aide/aide.db
+NEW=/var/lib/aide/aide.db.new
+mkdir -p /var/lib/aide
+case "$1" in
+    --update)
+        [ -f "$DB" ] || { echo "Nessuna fotografia: la creo."; set --; }
+        ;;
+esac
+if [ ! -f "$DB" ] || [ "$1" = "--update" ]; then
+    echo "Etern: creo la fotografia dei file (aide)..."
+    if aide --config "$CONF" --init >/dev/null 2>&1 && [ -f "$NEW" ]; then
+        mv -f "$NEW" "$DB"
+        echo "Fotografia creata. Da ora i file vengono confrontati."
+    else
+        echo "ATTENZIONE: non sono riuscito a creare la fotografia." >&2
+        exit 1
+    fi
+    exit 0
+fi
+echo "Etern: confronto dei file con la fotografia (aide)..."
+OUT=$(aide --config "$CONF" --check 2>&1); rc=$?
+if [ $rc -ne 0 ]; then
+    echo "$OUT" | logger -t etern-integrity
+    echo "$OUT"
+    echo "ATTENZIONE: alcuni file sono cambiati. Se hai appena aggiornato il sistema e' normale."
+fi
+exit 0

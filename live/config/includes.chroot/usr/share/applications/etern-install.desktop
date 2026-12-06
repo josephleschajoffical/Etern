@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Installa Etern Security OS
+Name[en]=Install Etern Security OS
+Comment=Installa Etern Security OS sul disco
+Exec=xfce4-terminal --title="Installa Etern Security OS" -e "sudo /usr/local/sbin/etern-installer"
+Icon=etern
+Terminal=false
+Categories=System;

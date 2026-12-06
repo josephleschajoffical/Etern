@@ -1,0 +1,11 @@
+# Etern Security OS - blocca chi sbaglia troppe volte l'accesso SSH
+[DEFAULT]
+banaction = nftables
+banaction_allports = nftables[type=allports]
+backend = systemd
+
+[sshd]
+enabled = true
+maxretry = 3
+findtime = 10m
+bantime = 1h

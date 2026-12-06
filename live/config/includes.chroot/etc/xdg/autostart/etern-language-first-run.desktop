@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Etern - scelta della lingua
+Exec=/usr/local/bin/etern-language --first-run
+Terminal=false
+NoDisplay=true

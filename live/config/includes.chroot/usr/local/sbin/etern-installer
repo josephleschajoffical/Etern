@@ -1,0 +1,167 @@
+#!/bin/bash
+# ==============================================================================
+# Etern Security OS - installatore su disco (solo UEFI)
+# Cancella il disco scelto, lo prepara (GPT, EFI, /boot, sistema, cifratura LUKS2
+# facoltativa) e copia il sistema live. Uso: sudo etern-installer
+# ==============================================================================
+fail() { echo; echo "ERRORE: $1"; echo "Installazione interrotta. Premi Invio per chiudere."; read -r _x; cleanup; exit 1; }
+T=/mnt/etern-target
+cleanup() {
+    for m in dev/pts dev proc sys/firmware/efi/efivars sys run; do umount "$T/$m" 2>/dev/null; done
+    umount "$T/boot/efi" 2>/dev/null; umount "$T/boot" 2>/dev/null; umount "$T" 2>/dev/null
+    [ -e /dev/mapper/etern_root ] && cryptsetup close etern_root 2>/dev/null
+}
+[ "$(id -u)" -eq 0 ] || exec sudo "$0" "$@"
+[ -d /sys/firmware/efi ] || fail "Serve l'avvio UEFI. Riavvia il PC in modalita' UEFI."
+
+clear
+echo "=============================================="
+echo "  ETERN SECURITY OS - Installazione su disco"
+echo "=============================================="
+echo
+echo "ATTENZIONE: il disco che scegli viene CANCELLATO."
+echo
+
+# disco della chiavetta live (da non cancellare)
+LIVEPART=$(findmnt -n -o SOURCE /run/live/medium 2>/dev/null)
+LIVEDISK=""
+[ -n "$LIVEPART" ] && LIVEDISK=$(lsblk -no pkname "$LIVEPART" 2>/dev/null | head -1)
+
+echo "Dischi disponibili:"
+lsblk -dno NAME,SIZE,MODEL,TRAN -e 1,7,11 | while read -r line; do
+    n=${line%% *}
+    [ "$n" = "$LIVEDISK" ] && continue
+    echo "   $line"
+done
+echo
+printf "Scrivi il nome del disco (esempio: sda oppure nvme0n1): "
+read -r DISK
+DISK=${DISK#/dev/}
+[ -n "$DISK" ] && [ -b "/dev/$DISK" ] || fail "Disco non valido: $DISK"
+[ "$DISK" = "$LIVEDISK" ] && fail "Questo e' il disco da cui hai avviato: non lo cancello."
+echo
+echo "Verra' cancellato TUTTO il contenuto di /dev/$DISK."
+printf "Per continuare scrivi INSTALLA (in maiuscolo): "
+read -r OK
+[ "$OK" = "INSTALLA" ] || fail "Annullato."
+
+echo
+echo "Consigliato: premi solo Invio per cifrare il disco (LUKS2)."
+printf "Vuoi cifrare il disco? (S/n): "
+read -r CRYPT
+[ -n "$CRYPT" ] || CRYPT=s
+ENCRYPT=no; case "$CRYPT" in s|S|si|SI|y|Y) ENCRYPT=yes ;; esac
+
+while true; do
+    echo
+    echo "Scegli la password dell'utente admin (almeno 12 caratteri, non 'admin')."
+    stty -echo; printf "Password: "; read -r P1; echo
+    printf "Ripeti la password: "; read -r P2; echo; stty echo
+    [ "$P1" = "$P2" ] || { echo "Le password non coincidono."; continue; }
+    [ "${#P1}" -ge 12 ] || { echo "Troppo corta: servono almeno 12 caratteri."; continue; }
+    [ "$P1" != "admin" ] || { echo "Non usare admin."; continue; }
+    break
+done
+
+case "$DISK" in
+    *[0-9]) P="/dev/${DISK}p" ;;
+    *)      P="/dev/${DISK}" ;;
+esac
+
+echo ">>> Partizioni su /dev/$DISK..."
+umount "${P}"* 2>/dev/null
+wipefs -a "/dev/$DISK" >/dev/null 2>&1
+sgdisk --zap-all "/dev/$DISK" >/dev/null 2>&1
+sgdisk -n1:0:+512M -t1:EF00 -c1:etern-efi \
+       -n2:0:+1G   -t2:8300 -c2:etern-boot \
+       -n3:0:0     -t3:8300 -c3:etern-root "/dev/$DISK" >/dev/null || fail "partizioni"
+partprobe "/dev/$DISK"; udevadm settle; sleep 2
+[ -b "${P}1" ] && [ -b "${P}2" ] && [ -b "${P}3" ] || fail "partizioni non create"
+
+mkfs.vfat -F 32 -n ETERN-EFI "${P}1" >/dev/null || fail "formattazione EFI"
+mkfs.ext4 -F -q -L etern-boot "${P}2" || fail "formattazione /boot"
+
+ROOTDEV="${P}3"
+if [ "$ENCRYPT" = yes ]; then
+    echo ">>> Cifratura del disco (LUKS2). Scegli la password di cifratura:"
+    echo "    (verra' chiesta a ogni accensione; se la perdi i dati sono persi)"
+    cryptsetup luksFormat --type luks2 --batch-mode --verify-passphrase "${P}3" || fail "cifratura"
+    echo ">>> Inserisci di nuovo la password di cifratura per aprire il disco:"
+    cryptsetup open "${P}3" etern_root || fail "apertura del disco cifrato"
+    ROOTDEV=/dev/mapper/etern_root
+fi
+mkfs.ext4 -F -q -L etern "$ROOTDEV" || fail "formattazione del sistema"
+
+mkdir -p "$T"
+mount "$ROOTDEV" "$T" || fail "mount del sistema"
+mkdir -p "$T/boot" && mount "${P}2" "$T/boot" || fail "mount /boot"
+mkdir -p "$T/boot/efi" && mount "${P}1" "$T/boot/efi" || fail "mount EFI"
+
+echo ">>> Copia del sistema (alcuni minuti)..."
+SRC=""
+for d in /run/live/rootfs/filesystem.squashfs /usr/lib/live/mount/rootfs/filesystem.squashfs /lib/live/mount/rootfs/filesystem.squashfs; do
+    [ -d "$d/etc" ] && { SRC="$d"; break; }
+done
+if [ -n "$SRC" ]; then
+    rsync -aHAXx "$SRC"/ "$T"/ || fail "copia dei file"
+else
+    rsync -aHAXx --exclude='/proc/*' --exclude='/sys/*' --exclude='/dev/*' --exclude='/run/*' \
+          --exclude='/tmp/*' --exclude='/mnt/*' --exclude='/media/*' --exclude='/boot/efi/*' \
+          --exclude='/home/admin/*' / "$T"/ || fail "copia dei file"
+fi
+mkdir -p "$T"/{dev,proc,sys,run,tmp,mnt,media}
+chmod 1777 "$T/tmp"
+
+echo ">>> Configurazione..."
+ROOTUUID=$(blkid -s UUID -o value "$ROOTDEV")
+BOOTUUID=$(blkid -s UUID -o value "${P}2")
+EFIUUID=$(blkid -s UUID -o value "${P}1")
+cat > "$T/etc/fstab" <<FSTAB
+UUID=${ROOTUUID}  /          ext4  defaults,noatime  0 1
+UUID=${BOOTUUID}  /boot      ext4  defaults,nodev,nosuid  0 2
+UUID=${EFIUUID}   /boot/efi  vfat  umask=0077,nodev,nosuid,noexec  0 2
+tmpfs             /tmp       tmpfs defaults,nosuid,nodev,mode=1777  0 0
+FSTAB
+if [ "$ENCRYPT" = yes ]; then
+    LUKSUUID=$(blkid -s UUID -o value "${P}3")
+    echo "etern_root UUID=${LUKSUUID} none luks,discard" > "$T/etc/crypttab"
+    mkdir -p "$T/etc/cryptsetup-initramfs"
+    echo "CRYPTSETUP=y" >> "$T/etc/cryptsetup-initramfs/conf-hook"
+fi
+echo "etern" > "$T/etc/hostname"
+printf '127.0.0.1 localhost\n127.0.1.1 etern\n::1 localhost ip6-localhost ip6-loopback\n' > "$T/etc/hosts"
+
+for m in dev dev/pts proc sys run; do mount --bind "/$m" "$T/$m" 2>/dev/null; done
+
+# Via la parte "live" dal sistema installato e password scelta
+chroot "$T" /bin/sh -c '
+rm -f /etc/sudoers.d/etern-live /etc/lightdm/lightdm.conf.d/50-etern.conf
+systemctl disable etern-live.service 2>/dev/null
+rm -f /etc/systemd/system/etern-live.service /usr/local/sbin/etern-live-setup
+rm -rf /home/admin/Desktop/Install-Etern.desktop
+rm -f /etc/ssh/ssh_host_* /var/lib/dbus/machine-id
+: > /etc/machine-id
+ssh-keygen -A >/dev/null 2>&1
+DEBIAN_FRONTEND=noninteractive apt-get -y purge live-boot live-boot-initramfs-tools live-config live-config-systemd >/dev/null 2>&1
+exit 0'
+chroot "$T" chpasswd <<<"admin:${P1}" || fail "password di admin"
+chroot "$T" passwd -l root >/dev/null 2>&1
+chroot "$T" chown -R admin:admin /home/admin
+
+echo ">>> Avvio del sistema (initramfs e GRUB)..."
+chroot "$T" update-initramfs -c -k all || fail "initramfs"
+chroot "$T" grub-install --target=x86_64-efi --efi-directory=/boot/efi --removable --no-nvram || fail "grub-install"
+chroot "$T" update-grub || fail "update-grub"
+[ -s "$T/boot/efi/EFI/BOOT/BOOTX64.EFI" ] || fail "bootloader UEFI non creato"
+sync
+
+cleanup
+echo
+echo "=============================================="
+echo "  INSTALLAZIONE COMPLETATA"
+echo "  Utente: admin   Password: quella che hai scelto"
+[ "$ENCRYPT" = yes ] && echo "  Disco cifrato: a ogni accensione chiede la password di cifratura."
+echo "  Spegni, togli la chiavetta e riaccendi."
+echo "=============================================="
+printf "Premi Invio per chiudere."
+read -r _x

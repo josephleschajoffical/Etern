@@ -1,0 +1,56 @@
+# Sistema di base e protezione (Etern Security OS)
+sudo
+nftables
+apparmor
+apparmor-utils
+apparmor-profiles
+apparmor-profiles-extra
+auditd
+fail2ban
+libpam-pwquality
+unattended-upgrades
+debsecan
+aide
+lynis
+rkhunter
+chkrootkit
+clamav
+openssh-server
+cryptsetup
+cryptsetup-initramfs
+gnupg
+curl
+wget
+git
+vim
+nano
+htop
+rsync
+nmap
+tcpdump
+wireguard-tools
+network-manager
+locales-all
+console-setup
+keyboard-configuration
+# Per l'installatore su disco
+grub-efi-amd64
+grub-efi-amd64-bin
+efibootmgr
+dosfstools
+gdisk
+parted
+e2fsprogs
+squashfs-tools
+# Avvio grafico (Plymouth)
+plymouth
+plymouth-themes
+# Microcodice e firmware (area non-free-firmware)
+intel-microcode
+amd64-microcode
+firmware-linux
+firmware-misc-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+python3-systemd

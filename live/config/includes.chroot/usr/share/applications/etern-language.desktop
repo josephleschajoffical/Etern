@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Lingua / Language
+Comment=Scegli la lingua del sistema / Choose the system language
+Exec=/usr/local/bin/etern-language
+Icon=preferences-desktop-locale
+Terminal=false
+Categories=Settings;

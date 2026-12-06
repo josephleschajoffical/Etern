@@ -1,0 +1,91 @@
+#!/bin/sh
+# Etern - scelta della lingua del sistema / choose the system language
+# Uso / Usage:
+#   etern-language                 finestra di scelta (o menu testuale senza grafica)
+#   etern-language it_IT.UTF-8     imposta direttamente una lingua
+#   etern-language --first-run     chiede la lingua solo se non e' gia' stata scelta
+# La lingua vale per l'utente corrente dal prossimo accesso.
+LIST=/usr/local/share/etern/languages.txt
+CONF="${HOME}/.config/etern"
+SAVED="${CONF}/language"
+
+norm() { echo "$1" | tr 'A-Z' 'a-z' | sed 's/utf-8/utf8/'; }
+
+available() {
+    have=$(locale -a 2>/dev/null | tr 'A-Z' 'a-z')
+    grep -v '^#' "$LIST" | grep '|' | while IFS='|' read -r loc kb name; do
+        echo "$have" | grep -qx "$(norm "$loc")" && echo "${loc}|${kb}|${name}"
+    done
+}
+
+apply() {
+    loc="$1"
+    line=$(available | grep "^${loc}|" | head -1)
+    [ -n "$line" ] || { echo "Lingua non disponibile / language not available: ${loc}" >&2; return 1; }
+    kb=$(echo "$line" | cut -d'|' -f2)
+    layout=$(echo "$kb" | sed 's/(.*//')
+    variant=$(echo "$kb" | sed -n 's/.*(\(.*\))/\1/p')
+    mkdir -p "$CONF"
+    echo "$loc" > "$SAVED"
+    # Sessione grafica (Debian legge ~/.xsessionrc)
+    cat > "${HOME}/.xsessionrc" <<XPEOF
+# Creato da etern-language
+export LANG=${loc}
+export LC_ALL=${loc}
+command -v setxkbmap >/dev/null 2>&1 && setxkbmap -layout ${layout}${variant:+ -variant ${variant}} 2>/dev/null
+XPEOF
+    printf '[Desktop]\nLanguage=%s\n' "$loc" > "${HOME}/.dmrc"
+    chmod 600 "${HOME}/.dmrc"
+    # Console / terminale
+    if ! grep -q 'etern-language' "${HOME}/.profile" 2>/dev/null; then
+        printf '\n# etern-language\n[ -f "$HOME/.config/etern/language" ] && export LANG="$(cat "$HOME/.config/etern/language")"\n' >> "${HOME}/.profile"
+    fi
+    # Tastiera subito, se c'e' la grafica
+    if [ -n "$DISPLAY" ] && command -v setxkbmap >/dev/null 2>&1; then
+        setxkbmap -layout "$layout" ${variant:+-variant "$variant"} 2>/dev/null
+    fi
+    return 0
+}
+
+choose_gui() {
+    available | awk -F'|' '{print $1; print $3}' | \
+        zenity --list --title="Etern - Lingua / Language" \
+            --text="Scegli la lingua / Choose your language" \
+            --column="Codice" --column="Lingua / Language" \
+            --hide-column=1 --print-column=1 --width=460 --height=620 2>/dev/null
+}
+
+choose_text() {
+    i=0
+    available | while IFS='|' read -r loc kb name; do
+        i=$((i + 1)); printf '%3d) %s\n' "$i" "$name" >&2
+    done
+    printf 'Numero / Number: ' >&2
+    read n
+    available | sed -n "${n}p" | cut -d'|' -f1
+}
+
+case "$1" in
+    --first-run|--primo-avvio)
+        [ -f "$SAVED" ] && exit 0 ;;
+    "") ;;
+    *)
+        apply "$1" && echo "OK: $1 (dal prossimo accesso / from next login)"
+        exit $? ;;
+esac
+
+if [ -n "$DISPLAY" ] && command -v zenity >/dev/null 2>&1; then
+    loc=$(choose_gui)
+else
+    loc=$(choose_text)
+fi
+[ -n "$loc" ] || { mkdir -p "$CONF"; [ -f "$SAVED" ] || echo "${LANG:-en_US.UTF-8}" > "$SAVED"; exit 0; }
+apply "$loc" || exit 1
+
+if [ -n "$DISPLAY" ] && command -v zenity >/dev/null 2>&1; then
+    zenity --question --title="Etern" --width=380 \
+        --text="La lingua sara' attiva al prossimo accesso.\nThe language will be active at next login.\n\nUscire ora? / Log out now?" 2>/dev/null \
+        && xfce4-session-logout --logout 2>/dev/null
+else
+    echo "La lingua sara' attiva al prossimo accesso. / Active at next login."
+fi

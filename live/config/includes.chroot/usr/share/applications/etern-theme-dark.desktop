@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Tema scuro / Dark theme
+Exec=etern-theme dark
+Icon=preferences-desktop-theme
+Categories=Settings;

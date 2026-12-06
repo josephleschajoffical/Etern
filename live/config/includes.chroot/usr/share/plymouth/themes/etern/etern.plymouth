@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Etern
+Description=Etern Security OS
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/etern
+ScriptFile=/usr/share/plymouth/themes/etern/etern.script

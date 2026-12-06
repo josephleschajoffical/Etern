@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etern Security OS</title>
+<style>
+  :root { --cyan:#a77bff; --orange:#ff6ad5; --bg:#0a0612; --text:#efe8ff; --muted:#a89cc0; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--text);
+         background: var(--bg) url("assets/etern-wallpaper.png") center/cover fixed; line-height:1.55; }
+  .wrap { max-width:720px; margin:0 auto; padding:32px 20px 64px; background:rgba(10,6,18,.84); min-height:100vh; }
+  .logo { width:120px; display:block; margin:8px auto 0; }
+  h1 { text-align:center; letter-spacing:.18em; margin:12px 0 0; font-size:2rem; }
+  .sub { text-align:center; color:var(--cyan); letter-spacing:.3em; font-size:.95rem; margin:4px 0; }
+  .tag { text-align:center; color:var(--muted); letter-spacing:.2em; font-size:.75rem; margin-bottom:28px; }
+  .btn { display:block; text-align:center; padding:16px; border-radius:10px; font-weight:700; text-decoration:none;
+         color:#0a0612; background:linear-gradient(90deg,var(--cyan),var(--orange)); font-size:1.1rem; margin:20px 0 6px; }
+  .small { text-align:center; color:var(--muted); font-size:.85rem; margin:0 0 28px; }
+  h2 { color:var(--cyan); font-size:1.05rem; letter-spacing:.08em; margin:32px 0 8px; border-bottom:1px solid #2a1a4a; padding-bottom:6px; }
+  ul, ol { padding-left:22px; margin:8px 0; }
+  code { background:#1a1030; padding:2px 6px; border-radius:4px; color:#d4bcff; }
+  .warn { border-left:3px solid var(--orange); padding:8px 12px; background:#1c0f1a; margin:12px 0; color:#ffd0f0; font-size:.92rem; }
+  footer { margin-top:40px; text-align:center; color:var(--muted); font-size:.8rem; }
+  a { color:var(--cyan); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="logo" src="assets/etern-logo.png" alt="Logo Etern">
+  <h1>ETERN</h1>
+  <div class="sub">SECURITY OS</div>
+  <div class="tag">ENDURING • DEFENSIVE • HARDENED</div>
+
+  <p>Sistema operativo per la sicurezza informatica basato su <strong>Debian 13</strong> (amd64), con desktop XFCE,
+     firewall attivo, AppArmor, cifratura del disco e strumenti di sicurezza preinstallati. Progetto open source, licenza GNU GPL v3.</p>
+
+  <div class="warn"><strong>Versione 1.0, prima versione.</strong>
+     Usalo su un computer di prova o da chiavetta.</div>
+  <p class="small">L'ISO è un archivio ZIP con l'immagine <code>.iso</code> e il file <code>.sha256</code>. Prima va estratto sul computer.</p>
+
+  <h2>Come usarlo</h2>
+  <ol>
+    <li>Estrai lo ZIP e ottieni il file <code>.iso</code>.</li>
+    <li>Scrivilo su una chiavetta USB (almeno 4 GB) con <a href="https://rufus.ie">Rufus</a>, scegliendo la modalità <strong>Immagine DD</strong>. Il contenuto della chiavetta viene cancellato.</li>
+    <li>Avvia il PC dalla chiavetta in modalità <strong>UEFI</strong> (di solito F12, F10, Esc o F2 all'accensione). Se non parte, disattiva Secure Boot.</li>
+    <li>Scegli <strong>Install</strong>: è l'installatore ufficiale di Debian con le protezioni Etern. Serve Internet. Crei tu utente e password.</li>
+  </ol>
+
+  <h2>Installazione sul disco</h2>
+  <p>L'installazione <strong>cancella il disco scelto</strong>. Per cifrare il disco scegli «LVM cifrato» quando l'installatore chiede come usare il disco.</p>
+
+  <h2>Verifica del file</h2>
+  <p>Confronta lo SHA256 del file <code>.iso</code> con quello nel file <code>.sha256</code> dentro lo ZIP.</p>
+
+  <footer>Etern Security OS • basato su Debian • Licenza GNU GPL v3</footer>
+</div>
+</body>
+</html>

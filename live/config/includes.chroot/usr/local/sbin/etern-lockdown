@@ -1,0 +1,19 @@
+#!/bin/sh
+# Etern - blocco dei moduli del kernel.
+#   sudo etern-lockdown on      attivo dal prossimo avvio (dopo il caricamento dell'hardware)
+#   sudo etern-lockdown off     spento dal prossimo avvio
+#   etern-lockdown status
+# Attenzione: con il blocco attivo non si possono caricare nuovi moduli, quindi
+# una chiavetta USB o un dispositivo nuovo collegato dopo l'avvio puo' non funzionare.
+case "$1" in
+    on)
+        [ "$(id -u)" -eq 0 ] || { echo "Esegui con sudo." >&2; exit 1; }
+        systemctl enable etern-lockdown.service && echo "Blocco attivato: vale dal prossimo avvio." ;;
+    off)
+        [ "$(id -u)" -eq 0 ] || { echo "Esegui con sudo." >&2; exit 1; }
+        systemctl disable etern-lockdown.service && echo "Blocco spento: vale dal prossimo avvio." ;;
+    status|"")
+        printf 'Moduli bloccati ora: '; [ "$(cat /proc/sys/kernel/modules_disabled)" = "1" ] && echo si || echo no
+        printf 'Blocco al prossimo avvio: '; systemctl is-enabled etern-lockdown.service 2>/dev/null || echo disabled ;;
+    *) echo "Uso: etern-lockdown on|off|status" >&2; exit 1 ;;
+esac

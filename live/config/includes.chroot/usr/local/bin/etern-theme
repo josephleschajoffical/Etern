@@ -1,0 +1,11 @@
+#!/bin/sh
+# Etern - tema del desktop: etern-theme dark | light
+case "$1" in
+    dark)  T=Adwaita-dark; I=Adwaita ;;
+    light) T=Adwaita;      I=Adwaita ;;
+    *) echo "Uso: etern-theme dark | light"; exit 1 ;;
+esac
+command -v xfconf-query >/dev/null 2>&1 || { echo "xfconf-query non trovato"; exit 1; }
+xfconf-query -c xsettings -p /Net/ThemeName -n -t string -s "$T" 2>/dev/null || xfconf-query -c xsettings -p /Net/ThemeName -s "$T"
+xfconf-query -c xsettings -p /Net/IconThemeName -n -t string -s "$I" 2>/dev/null || xfconf-query -c xsettings -p /Net/IconThemeName -s "$I"
+echo "Tema: $1"

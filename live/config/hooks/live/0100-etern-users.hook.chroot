@@ -1,0 +1,15 @@
+#!/bin/sh
+# Utente della sessione live: admin / admin (solo per la prova)
+set -e
+if ! getent passwd admin >/dev/null; then
+    useradd -m -s /bin/bash -c "Etern User" admin
+fi
+for g in sudo audio video netdev plugdev cdrom dip bluetooth; do
+    getent group "$g" >/dev/null && usermod -aG "$g" admin || true
+done
+echo 'admin:admin' | chpasswd
+# root senza password (si usa sudo)
+passwd -l root || true
+# niente sudo senza password nella sessione live (resta solo l'installatore)
+rm -f /etc/sudoers.d/live
+find /lib/live/config -name '*sudo*' -delete 2>/dev/null || true

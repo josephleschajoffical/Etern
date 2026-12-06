@@ -1,0 +1,13 @@
+[Unit]
+Description=Etern Security OS - blocco dei moduli del kernel
+After=multi-user.target display-manager.service
+ConditionPathExists=!/run/live
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=/bin/sleep 45
+ExecStart=/usr/sbin/sysctl -w kernel.modules_disabled=1
+
+[Install]
+WantedBy=multi-user.target

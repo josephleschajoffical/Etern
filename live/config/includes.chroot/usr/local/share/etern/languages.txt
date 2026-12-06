@@ -1,0 +1,108 @@
+# Lingue di Etern: locale|tastiera|nome nella propria lingua
+# Vengono mostrate solo quelle presenti nel sistema (locale -a).
+it_IT.UTF-8|it|Italiano
+en_US.UTF-8|us|English (United States)
+en_GB.UTF-8|gb|English (United Kingdom)
+sq_AL.UTF-8|al|Shqip
+de_DE.UTF-8|de|Deutsch
+de_AT.UTF-8|at|Deutsch (Österreich)
+de_CH.UTF-8|ch|Deutsch (Schweiz)
+fr_FR.UTF-8|fr|Français
+fr_BE.UTF-8|be|Français (Belgique)
+fr_CA.UTF-8|ca|Français (Canada)
+fr_CH.UTF-8|ch(fr)|Français (Suisse)
+es_ES.UTF-8|es|Español
+es_MX.UTF-8|latam|Español (México)
+es_AR.UTF-8|latam|Español (Argentina)
+pt_PT.UTF-8|pt|Português
+pt_BR.UTF-8|br|Português (Brasil)
+nl_NL.UTF-8|nl|Nederlands
+nl_BE.UTF-8|be|Nederlands (België)
+ca_ES.UTF-8|es(cat)|Català
+eu_ES.UTF-8|es|Euskara
+gl_ES.UTF-8|es|Galego
+da_DK.UTF-8|dk|Dansk
+sv_SE.UTF-8|se|Svenska
+nb_NO.UTF-8|no|Norsk bokmål
+nn_NO.UTF-8|no|Norsk nynorsk
+fi_FI.UTF-8|fi|Suomi
+is_IS.UTF-8|is|Íslenska
+et_EE.UTF-8|ee|Eesti
+lv_LV.UTF-8|lv|Latviešu
+lt_LT.UTF-8|lt|Lietuvių
+pl_PL.UTF-8|pl|Polski
+cs_CZ.UTF-8|cz|Čeština
+sk_SK.UTF-8|sk|Slovenčina
+sl_SI.UTF-8|si|Slovenščina
+hr_HR.UTF-8|hr|Hrvatski
+bs_BA.UTF-8|ba|Bosanski
+sr_RS.UTF-8|rs|Српски
+sr_RS.UTF-8@latin|rs(latin)|Srpski (latinica)
+mk_MK.UTF-8|mk|Македонски
+bg_BG.UTF-8|bg|Български
+ro_RO.UTF-8|ro|Română
+hu_HU.UTF-8|hu|Magyar
+el_GR.UTF-8|gr|Ελληνικά
+tr_TR.UTF-8|tr|Türkçe
+uk_UA.UTF-8|ua|Українська
+be_BY.UTF-8|by|Беларуская
+ru_RU.UTF-8|ru|Русский
+kk_KZ.UTF-8|kz|Қазақ тілі
+uz_UZ.UTF-8|uz|Oʻzbekcha
+ka_GE.UTF-8|ge|ქართული
+hy_AM.UTF-8|am|Հայերեն
+az_AZ.UTF-8|az|Azərbaycan
+he_IL.UTF-8|il|עברית
+ar_SA.UTF-8|ara|العربية
+ar_EG.UTF-8|ara|العربية (مصر)
+ar_AE.UTF-8|ara|العربية (الإمارات)
+ar_MA.UTF-8|ma|العربية (المغرب)
+ar_JO.UTF-8|ara|العربية (الأردن)
+ar_QA.UTF-8|ara|العربية (قطر)
+fa_IR.UTF-8|ir|فارسی
+ur_PK.UTF-8|pk|اردو
+ps_AF.UTF-8|af|پښتو
+ku_TR.UTF-8|tr(ku)|Kurdî
+hi_IN.UTF-8|in|हिन्दी
+bn_IN.UTF-8|in(ben)|বাংলা
+bn_BD.UTF-8|bd|বাংলা (বাংলাদেশ)
+pa_IN.UTF-8|in(guru)|ਪੰਜਾਬੀ
+gu_IN.UTF-8|in(guj)|ગુજરાતી
+mr_IN.UTF-8|in(marathi)|मराठी
+ta_IN.UTF-8|in(tam)|தமிழ்
+te_IN.UTF-8|in(tel)|తెలుగు
+kn_IN.UTF-8|in(kan)|ಕನ್ನಡ
+ml_IN.UTF-8|in(mal)|മലയാളം
+or_IN.UTF-8|in(ori)|ଓଡ଼ିଆ
+as_IN.UTF-8|in(bng)|অসমীয়া
+ne_NP.UTF-8|np|नेपाली
+si_LK.UTF-8|lk|සිංහල
+zh_CN.UTF-8|cn|中文（简体）
+zh_TW.UTF-8|tw|中文（繁體）
+zh_HK.UTF-8|cn|中文（香港）
+ja_JP.UTF-8|jp|日本語
+ko_KR.UTF-8|kr|한국어
+mn_MN.UTF-8|mn|Монгол
+th_TH.UTF-8|th|ไทย
+lo_LA.UTF-8|la|ລາວ
+km_KH.UTF-8|kh|ខ្មែរ
+my_MM.UTF-8|mm|မြန်မာ
+vi_VN.UTF-8|vn|Tiếng Việt
+id_ID.UTF-8|id|Bahasa Indonesia
+ms_MY.UTF-8|my|Bahasa Melayu
+fil_PH.UTF-8|ph|Filipino
+sw_KE.UTF-8|ke|Kiswahili
+sw_TZ.UTF-8|tz|Kiswahili (Tanzania)
+am_ET.UTF-8|et|አማርኛ
+ha_NG.UTF-8|ng|Hausa
+yo_NG.UTF-8|ng(yoruba)|Yorùbá
+ig_NG.UTF-8|ng(igbo)|Igbo
+zu_ZA.UTF-8|za|isiZulu
+xh_ZA.UTF-8|za|isiXhosa
+af_ZA.UTF-8|za|Afrikaans
+so_SO.UTF-8|so|Soomaali
+mt_MT.UTF-8|mt|Malti
+ga_IE.UTF-8|ie|Gaeilge
+cy_GB.UTF-8|gb|Cymraeg
+eo.UTF-8|us|Esperanto
+la_VA.UTF-8|it|Latina

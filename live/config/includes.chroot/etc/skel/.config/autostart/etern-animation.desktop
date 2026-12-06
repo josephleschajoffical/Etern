@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Etern animazione
+Exec=sh -c 'f=/usr/share/etern/etern-boot-animation.mp4; [ -f "$f" ] && cvlc --fullscreen --no-osd --play-and-exit "$f" vlc://quit'
+X-GNOME-Autostart-enabled=true

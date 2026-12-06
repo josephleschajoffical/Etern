@@ -1,0 +1,19 @@
+#!/bin/sh
+# Etern - aggiorna il sistema (Debian) e controlla le vulnerabilita'.
+[ "$(id -u)" -eq 0 ] || { echo "Esegui con sudo: sudo etern-update" >&2; exit 1; }
+if [ "$(cat /proc/sys/kernel/modules_disabled 2>/dev/null)" = "1" ]; then
+    echo "Il blocco dei moduli del kernel e' attivo: se l'aggiornamento cambia il kernel, riavvia dopo."
+fi
+echo "== Aggiorno l'elenco dei pacchetti"
+apt-get update || exit 1
+echo "== Installo gli aggiornamenti"
+apt-get -y full-upgrade || exit 1
+apt-get -y autoremove
+echo "== Vulnerabilita' ancora aperte (con correzione disponibile)"
+command -v debsecan >/dev/null 2>&1 && debsecan --suite trixie --only-fixed | head -20
+if [ -x /usr/local/sbin/etern-integrity ] && [ -f /var/lib/aide/aide.db ]; then
+    echo "== Aggiorno la fotografia dei file (aide)"
+    /usr/local/sbin/etern-integrity --update
+fi
+[ -f /var/run/reboot-required ] && echo "Serve un riavvio per completare l'aggiornamento."
+echo "Fatto."

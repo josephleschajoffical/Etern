@@ -1,0 +1,7 @@
+[Unit]
+Description=Etern Security OS - controllo dei file (aide)
+ConditionPathExists=!/run/live
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/etern-integrity

@@ -1,0 +1,2 @@
+# Solo nella sessione live: l'installatore senza password. L'installatore lo toglie dal sistema installato.
+admin ALL=(root) NOPASSWD: /usr/local/sbin/etern-installer

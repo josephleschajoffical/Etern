@@ -1,0 +1,21 @@
+#!/bin/sh
+# Protezione del sistema: servizi attivi / spenti
+for s in nftables auditd apparmor fail2ban unattended-upgrades etern-live.service etern-check.timer etern-integrity.timer; do
+    systemctl enable "$s" 2>/dev/null || echo "avviso: impossibile attivare $s"
+done
+# SSH spento di default (si attiva con: sudo etern-enable-ssh)
+systemctl disable ssh.service 2>/dev/null || true
+for s in cups cups-browsed avahi-daemon ModemManager; do
+    systemctl disable "$s" 2>/dev/null || true
+    systemctl mask "$s" 2>/dev/null || true
+done
+# permessi dei file nuovi piu' stretti
+sed -i 's/^UMASK.*/UMASK           027/' /etc/login.defs || true
+# nome del sistema
+sed -i --follow-symlinks 's/^PRETTY_NAME=.*/PRETTY_NAME="Etern Security OS 1.0 (basato su Debian GNU\/Linux 13)"/' /etc/os-release || true
+echo "Etern Security OS 1.0" > /etc/etern-release
+printf 'Etern Security OS 1.0 \\n \\l\n\n' > /etc/issue
+echo "Etern Security OS 1.0" > /etc/issue.net
+chmod 600 /etc/audit/rules.d/etern.rules 2>/dev/null || true
+chmod 755 /usr/local/sbin/etern-* /usr/local/bin/etern-* 2>/dev/null || true
+exit 0

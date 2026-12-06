@@ -1,0 +1,12 @@
+[Unit]
+Description=Etern Security OS - preparazione della sessione live
+ConditionKernelCommandLine=boot=live
+After=live-config.service
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/etern-live-setup
+
+[Install]
+WantedBy=multi-user.target

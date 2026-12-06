@@ -1,0 +1,6 @@
+#!/bin/sh
+# Abilita servizi Etern e il desktop
+systemctl enable etern-live.service 2>/dev/null || true
+systemctl enable lightdm.service 2>/dev/null || true
+systemctl set-default graphical.target 2>/dev/null || true
+exit 0

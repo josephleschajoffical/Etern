@@ -1,0 +1,19 @@
+#!/bin/sh
+# Etern - attiva SSH in modo sicuro (solo chiave pubblica, tentativi limitati).
+[ "$(id -u)" -eq 0 ] || { echo "Esegui con sudo: sudo etern-enable-ssh" >&2; exit 1; }
+USERNAME="${SUDO_USER:-admin}"
+HOME_DIR=$(getent passwd "$USERNAME" | cut -d: -f6)
+if [ ! -s "$HOME_DIR/.ssh/authorized_keys" ]; then
+    echo "SSH accetta solo chiavi: per $USERNAME manca $HOME_DIR/.ssh/authorized_keys."
+    echo "Prima aggiungi la tua chiave pubblica (dal tuo computer: ssh-copy-id $USERNAME@questo-pc),"
+    echo "oppure scrivi la chiave in quel file. Poi riesegui questo comando."
+    exit 1
+fi
+cat > /etc/nftables.d/10-ssh.nft <<'EOF'
+# SSH: nuove connessioni limitate (creato da etern-enable-ssh)
+tcp dport 22 ct state new limit rate 10/minute accept
+EOF
+nft -f /etc/nftables.conf || { echo "Errore nel firewall: SSH non attivato." >&2; rm -f /etc/nftables.d/10-ssh.nft; exit 1; }
+systemctl enable --now ssh
+echo "SSH attivo (porta 22): solo chiave pubblica, root non ammesso, max 3 tentativi."
+echo "Per spegnerlo: sudo systemctl disable --now ssh && sudo rm /etc/nftables.d/10-ssh.nft && sudo nft -f /etc/nftables.conf"

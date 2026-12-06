@@ -1,0 +1,7 @@
+[Unit]
+Description=Etern Security OS - controllo di sicurezza notturno
+ConditionPathExists=!/run/live
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/etern-check --quiet

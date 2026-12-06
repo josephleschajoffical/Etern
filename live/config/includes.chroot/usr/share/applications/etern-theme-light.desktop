@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Tema chiaro / Light theme
+Exec=etern-theme light
+Icon=preferences-desktop-theme
+Categories=Settings;
