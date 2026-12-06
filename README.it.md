@@ -46,7 +46,9 @@ Cosa è coperto e cosa no è in [`docs/HARDENING.md`](docs/HARDENING.md) (in ing
 
 ## Provare l'immagine
 
-1. Scarica l'archivio ISO; estrai il file `.iso` e il file `.sha256` e verifica il checksum.
+1. Scarica il file `.iso`: dalla pagina delle [Release](../../releases) arriva come file singolo, pronto all'uso.
+   Se invece lo prendi dagli Artifacts del workflow `build-iso`, GitHub lo consegna dentro uno ZIP da estrarre.
+   Per controllarlo: `sh tools/verify-iso.sh etern-security-os-1.0-amd64.iso <SHA256>`, con l'impronta presa dalle note della Release.
 2. Scrivi l'immagine su una chiavetta USB da almeno 8 GB con [Rufus](https://rufus.ie) in modalità **Immagine DD**. La chiavetta viene cancellata.
 3. Avvia in modalità **UEFI** (disattiva Secure Boot se non parte).
 4. La sessione live entra da sola: utente `admin`, password `admin` (solo per prova).

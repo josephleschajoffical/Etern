@@ -46,7 +46,9 @@ See [`docs/HARDENING.md`](docs/HARDENING.md) for exactly what is and is not cove
 
 ## Trying the image
 
-1. Download the ISO archive; extract the `.iso` and the `.sha256` file and verify the checksum.
+1. Download the `.iso` file: from the [Releases](../../releases) page it comes as a single, ready-to-use file.
+   If you take it from the `build-iso` workflow Artifacts instead, GitHub wraps it in a ZIP you must extract first.
+   To check it: `sh tools/verify-iso.sh etern-security-os-1.0-amd64.iso <SHA256>`, using the hash from the release notes.
 2. Write the image to a USB drive of at least 8 GB with [Rufus](https://rufus.ie) in **DD Image** mode. The drive is erased.
 3. Boot in **UEFI** mode (disable Secure Boot if it does not start).
 4. The live session logs in by itself: user `admin`, password `admin` (test only).

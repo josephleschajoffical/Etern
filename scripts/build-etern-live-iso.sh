@@ -6,7 +6,8 @@
 # Va eseguito come root su Debian 13 (anche in un container "debian:trixie"
 # avviato con --privileged), con rete e almeno 20 GB liberi.
 # Legge le immagini da ../assets e la configurazione da ../live.
-# Risultato: etern-security-os-1.0-amd64.iso e il file .sha256 nella radice.
+# Risultato: un unico file etern-security-os-1.0-amd64.iso nella radice
+# (l'impronta SHA256 viene stampata a schermo, non salvata in un file).
 # ==============================================================================
 set -e
 
@@ -30,7 +31,7 @@ done
 apt-get update
 apt-get install -y --no-install-recommends live-build debootstrap squashfs-tools xorriso \
     mtools dosfstools cpio isolinux syslinux syslinux-common syslinux-utils \
-    grub-pc-bin grub-efi-amd64-bin imagemagick ca-certificates
+    grub-pc-bin grub-efi-amd64-bin imagemagick ca-certificates file
 
 echo ">>> [2/6] Preparazione della configurazione..."
 rm -rf "${WORK_DIR}"
@@ -122,8 +123,10 @@ if [ -z "${BUILT}" ]; then
     exit 1
 fi
 mv -f "${BUILT}" "${OUTPUT_ISO}"
+# Nessun file .sha256 accanto all'ISO: l'impronta viene solo stampata qui, cosi'
+# l'output resta un unico file .iso. Compare anche nelle note della Release.
 HASH="$(sha256sum "${OUTPUT_ISO}" | cut -d' ' -f1)"
-printf 'SHA256 (%s) = %s\n' "$(basename "${OUTPUT_ISO}")" "${HASH}" > "${OUTPUT_ISO}.sha256"
+printf '>>> SHA256 (%s) = %s\n' "$(basename "${OUTPUT_ISO}")" "${HASH}"
 
 if [ -f "${WORK_DIR}/missing-packages.txt" ]; then
     echo ">>> ATTENZIONE: pacchetti NON installati (non trovati nell'archivio):"

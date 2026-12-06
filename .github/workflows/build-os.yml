@@ -5,6 +5,10 @@ on:
   push:
     branches: [main]
 
+# Serve per pubblicare la ISO come allegato di una Release.
+permissions:
+  contents: write
+
 jobs:
   build:
     name: Compila ISO Debian 13 amd64
@@ -32,3 +36,68 @@ jobs:
           path: etern-security-os-1.0-amd64.iso
           compression-level: 0
           if-no-files-found: error
+
+      # Gli Artifacts vengono sempre racchiusi da GitHub in uno ZIP al momento del
+      # download. Una Release invece serve il file .iso cosi' com'e': un clic, un
+      # solo file, pronto per Rufus. ATTENZIONE: le Release accettano file fino a
+      # 2 GiB; se la ISO e' piu' grande il caricamento non riesce e questo passo
+      # lo segnala senza far fallire la build (l'artifact resta disponibile).
+      - name: Pubblica la ISO nelle Release (download diretto, senza ZIP)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -eu
+          ISO="etern-security-os-1.0-amd64.iso"
+          VERSION="$(cat VERSION)"
+          : "${DEFAULT_BRANCH:=main}"
+
+          SIZE="$(stat -c %s "$ISO")"
+          LIMIT=$((2 * 1024 * 1024 * 1024))
+          SHA="$(sha256sum "$ISO" | cut -d' ' -f1)"
+          echo "ISO: ${ISO}"
+          echo "Dimensione: ${SIZE} byte"
+          echo "SHA256: ${SHA}"
+
+          TAG="v${VERSION}"
+          DRAFT=""
+          if [ "${GITHUB_REF_NAME}" != "${DEFAULT_BRANCH}" ]; then
+              TAG="v${VERSION}-test"
+              DRAFT="--draft"
+              echo "Ramo ${GITHUB_REF_NAME} (non ${DEFAULT_BRANCH}): pubblico una Release BOZZA ${TAG}, che non crea alcun tag git."
+          fi
+
+          if [ "${SIZE}" -ge "${LIMIT}" ]; then
+              echo "::warning::La ISO occupa ${SIZE} byte e supera il limite di 2 GiB per file delle Release GitHub: il caricamento potrebbe essere rifiutato."
+          fi
+
+          NOTES="$(printf '%s\n' \
+            "ISO live e installer di Etern Security OS ${VERSION} (Debian 13 \"trixie\", amd64)." \
+            "" \
+            "Il file \`${ISO}\` qui allegato si scarica **direttamente**, senza ZIP da estrarre." \
+            "Scrivilo su una chiavetta USB da almeno 8 GB con [Rufus](https://rufus.ie) in modalita' **Immagine DD**." \
+            "Avvio UEFI e BIOS (immagine ibrida)." \
+            "" \
+            "- Dimensione: ${SIZE} byte" \
+            "- SHA256: \`${SHA}\`" \
+            "" \
+            "Verifica: \`sh tools/verify-iso.sh ${ISO} ${SHA}\`")"
+
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+              gh release edit "$TAG" --repo "$REPO" --notes "$NOTES" \
+                  || echo "::warning::Non e' stato possibile aggiornare le note della Release ${TAG}."
+          else
+              # shellcheck disable=SC2086
+              gh release create "$TAG" --repo "$REPO" $DRAFT \
+                  --target "$GITHUB_SHA" \
+                  --title "Etern Security OS ${VERSION}" \
+                  --notes "$NOTES" \
+                  || echo "::warning::Non e' stato possibile creare la Release ${TAG}."
+          fi
+
+          if gh release upload "$TAG" "$ISO" --repo "$REPO" --clobber; then
+              echo "ISO pubblicata: https://github.com/${REPO}/releases/download/${TAG}/${ISO}"
+          else
+              echo "::warning::Caricamento della ISO nella Release ${TAG} non riuscito (dimensione ${SIZE} byte, limite 2 GiB per file). Scarica la ISO dall'artifact etern-security-os-iso di questo run."
+          fi

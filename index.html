@@ -37,11 +37,11 @@
 
   <div class="warn"><strong>Versione 1.0, prima versione.</strong>
      Usalo su un computer di prova o da chiavetta.</div>
-  <p class="small">L'ISO è un archivio ZIP con l'immagine <code>.iso</code> e il file <code>.sha256</code>. Prima va estratto sul computer.</p>
+  <p class="small">Dalla pagina delle Release scarichi un unico file <code>.iso</code>, già pronto. Se invece lo prendi dagli Artifacts di una build, GitHub lo consegna dentro uno ZIP: prima va estratto sul computer.</p>
 
   <h2>Come usarlo</h2>
   <ol>
-    <li>Estrai lo ZIP e ottieni il file <code>.iso</code>.</li>
+    <li>Procurati il file <code>.iso</code>: dalle Release si scarica già pronto, dagli Artifacts va prima estratto dallo ZIP.</li>
     <li>Scrivilo su una chiavetta USB (almeno 4 GB) con <a href="https://rufus.ie">Rufus</a>, scegliendo la modalità <strong>Immagine DD</strong>. Il contenuto della chiavetta viene cancellato.</li>
     <li>Avvia il PC dalla chiavetta in modalità <strong>UEFI</strong> (di solito F12, F10, Esc o F2 all'accensione). Se non parte, disattiva Secure Boot.</li>
     <li>Scegli <strong>Install</strong>: è l'installatore ufficiale di Debian con le protezioni Etern. Serve Internet. Crei tu utente e password.</li>
@@ -51,7 +51,7 @@
   <p>L'installazione <strong>cancella il disco scelto</strong>. Per cifrare il disco scegli «LVM cifrato» quando l'installatore chiede come usare il disco.</p>
 
   <h2>Verifica del file</h2>
-  <p>Confronta lo SHA256 del file <code>.iso</code> con quello nel file <code>.sha256</code> dentro lo ZIP.</p>
+  <p>Confronta lo SHA256 del file <code>.iso</code> con l'impronta pubblicata nelle note della Release (la stessa stampata nel log della build).</p>
 
   <footer>Etern Security OS • basato su Debian • Licenza GNU GPL v3</footer>
 </div>
