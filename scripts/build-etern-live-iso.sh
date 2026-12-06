@@ -58,7 +58,10 @@ copy_asset "${ASSETS_DIR}/etern-boot-animation.mp4" "${CHROOT_INC}/usr/share/ete
 # Permessi degli strumenti
 chmod 755 "${CHROOT_INC}"/usr/local/sbin/etern-* "${CHROOT_INC}"/usr/local/bin/etern-*
 chmod 440 "${CHROOT_INC}"/etc/sudoers.d/etern "${CHROOT_INC}"/etc/sudoers.d/etern-live
-chmod 755 "${WORK_DIR}"/config/hooks/live/*.hook.chroot
+chmod 755 "${WORK_DIR}"/config/hooks/live/*.hook.chroot "${WORK_DIR}"/config/hooks/normal/*.hook.binary
+mkdir -p "${WORK_DIR}/config/includes.binary/etern"
+cp -f "${ASSETS_DIR}/etern-wallpaper.png" "${WORK_DIR}/config/includes.binary/etern/etern-bg.png"
+cp -f "${ASSETS_DIR}/etern-logo.png" "${WORK_DIR}/config/includes.binary/etern/etern-logo.png"
 
 # Un pacchetto che non esiste (o non e' nell'archivio) NON ferma la build
 echo ">>> [3/6] Controllo dei pacchetti..."
