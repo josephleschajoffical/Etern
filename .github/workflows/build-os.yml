@@ -22,7 +22,7 @@ jobs:
       - name: Costruisci ISO dentro Debian 13
         run: |
           chmod +x scripts/build-etern-live-iso.sh
-          docker run --rm -v "$PWD":/work -w /work debian:trixie sh scripts/build-etern-live-iso.sh
+          docker run --rm --privileged -v "$PWD":/work -w /work debian:trixie sh scripts/build-etern-live-iso.sh
 
       - name: Carica ISO scaricabile su GitHub
         uses: actions/upload-artifact@v4
