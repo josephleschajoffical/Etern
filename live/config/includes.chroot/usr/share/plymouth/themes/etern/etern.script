@@ -7,12 +7,12 @@ for (i = 0; i < frames; i++) {
     n = i + 1;
     name = "frame-" + (n < 10 ? "0" : "") + n + ".png";
     raw = Image(name);
-    sc = h / raw.GetHeight();
-    img[i] = raw.Scale(raw.GetWidth() * sc, h);
+    sc = (h * 0.45) / raw.GetHeight();
+    img[i] = raw.Scale(raw.GetWidth() * sc, h * 0.45);
 }
 sprite = Sprite();
 sprite.SetX(w / 2 - img[0].GetWidth() / 2);
-sprite.SetY(0);
+sprite.SetY(h / 2 - img[0].GetHeight() / 2);
 counter = 0;
 fun refresh() {
     idx = Math.Int(counter / 10) % frames;
