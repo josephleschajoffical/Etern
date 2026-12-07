@@ -8,15 +8,6 @@ for d in "$B/boot/grub" "$B/isolinux" "$B/EFI"; do
     for f in $(grep -rIl -E "Debian|trixie" "$d" 2>/dev/null); do
         sed -i 's/Debian GNU\/Linux 13 (trixie)/Etern Security OS/g; s/Debian GNU\/Linux/Etern Security OS/g; s/Debian Live/Etern Security OS/g; s/Debian/Etern/g' "$f"
     done
-    find "$d" -type f -name '*.png' ! -path '*/themes/*' | while read -r p; do
-        w="$(identify -format '%w' "$p" 2>/dev/null || echo 0)"
-        h="$(identify -format '%h' "$p" 2>/dev/null || echo 0)"
-        if [ "$w" -ge 600 ]; then
-            convert "$BG" -resize "${w}x${h}^" -gravity center -extent "${w}x${h}" "$p" 2>/dev/null || true
-        elif [ "$w" -ge 100 ] && [ "$h" -ge 100 ]; then
-            convert "$LG" -resize "${w}x${h}" -background none -gravity center -extent "${w}x${h}" "$p" 2>/dev/null || true
-        fi
-    done
 done
 
 # Conto alla rovescia e titolo del menu
