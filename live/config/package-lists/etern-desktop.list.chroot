@@ -33,3 +33,8 @@ pipewire-audio
 libspa-0.2-bluetooth
 rfkill
 iw
+dconf-cli
+dconf-gsettings-backend
+gnome-themes-extra
+adwaita-icon-theme
+tzdata

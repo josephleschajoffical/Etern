@@ -45,6 +45,19 @@ picture-options='zoom'
 picture-uri='file:///usr/share/backgrounds/etern/etern-wallpaper.png'
 EOF
 dconf update 2>/dev/null || true
+# anche come impostazione predefinita di GNOME, se dconf non parte
+mkdir -p /usr/share/glib-2.0/schemas
+cat > /usr/share/glib-2.0/schemas/90_etern.gschema.override <<'EOF'
+[org.gnome.desktop.interface]
+color-scheme='prefer-dark'
+gtk-theme='Adwaita-dark'
+icon-theme='Papirus-Dark'
+clock-show-seconds=true
+
+[org.gnome.desktop.wm.preferences]
+theme='Adwaita-dark'
+EOF
+glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
 
 # 5) Riavvia e Spegni senza password
 mkdir -p /etc/polkit-1/rules.d
@@ -57,6 +70,10 @@ polkit.addRule(function(action, subject) {
     }
 });
 EOF
+# 5b) Fuso orario italiano
+ln -sf /usr/share/zoneinfo/Europe/Rome /etc/localtime 2>/dev/null || true
+echo 'Europe/Rome' > /etc/timezone 2>/dev/null || true
+
 # 6) Audio: pipewire per tutti e volume non in muto
 systemctl --global enable pipewire pipewire-pulse wireplumber 2>/dev/null || true
 systemctl enable etern-audio.service 2>/dev/null || true
