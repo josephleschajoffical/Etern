@@ -1,0 +1,9 @@
+#!/bin/sh
+# Animazione di avvio Etern (deve girare DOPO ogni modifica ai kernel)
+set -e
+if [ -f /usr/share/plymouth/themes/etern/etern.plymouth ]; then
+    plymouth-set-default-theme etern || true
+fi
+# si vede solo se il kernel parte in modalita' grafica e silenziosa
+update-initramfs -u -k all || true
+exit 0
