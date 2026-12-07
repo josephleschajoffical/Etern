@@ -1,0 +1,39 @@
+# Tema GRUB - Etern Security OS
+desktop-image: "background.png"
+desktop-color: "#060a16"
+title-text: ""
+terminal-font: "Unicode Regular 16"
+terminal-left: "10%"
+terminal-top: "25%"
+terminal-width: "80%"
+terminal-height: "60%"
+
++ boot_menu {
+    left = 15%
+    top = 38%
+    width = 70%
+    height = 40%
+    item_font = "Unicode Regular 16"
+    item_color = "#cfe6ff"
+    selected_item_color = "#06202e"
+    selected_item_pixmap_style = "select_*.png"
+    item_height = 32
+    item_padding = 8
+    item_spacing = 6
+    icon_width = 0
+    icon_height = 0
+}
+
++ progress_bar {
+    id = "__timeout__"
+    left = 25%
+    top = 84%
+    width = 50%
+    height = 18
+    show_text = true
+    text = "Avvio automatico fra %d s"
+    text_color = "#9fd8ff"
+    font = "Unicode Regular 16"
+    bar_style = "progress_bar_*.png"
+    highlight_style = "progress_highlight_*.png"
+}
