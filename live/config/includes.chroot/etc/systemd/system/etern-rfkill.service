@@ -1,11 +1,11 @@
 [Unit]
-Description=Etern: sblocca le radio (WiFi/Bluetooth)
-After=systemd-udev-settle.service
+Description=Etern: sblocca WiFi e Bluetooth
+After=NetworkManager.service systemd-udev-settle.service
 Wants=systemd-udev-settle.service
 
 [Service]
 Type=oneshot
-ExecStart=/usr/sbin/rfkill unblock all
+ExecStart=/bin/sh -c '/usr/sbin/rfkill unblock all; sleep 5; /usr/sbin/rfkill unblock all; /usr/bin/nmcli radio wifi on || true'
 RemainAfterExit=yes
 
 [Install]
