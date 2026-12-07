@@ -1,0 +1,39 @@
+#!/bin/sh
+# Marchio Etern in tutto il sistema, al posto di Debian
+set -e
+
+cat > /usr/lib/os-release <<'EOF'
+PRETTY_NAME="Etern Security OS 1.0"
+NAME="Etern Security OS"
+VERSION_ID="1.0"
+VERSION="1.0"
+VERSION_CODENAME=etern
+ID=etern
+ID_LIKE=debian
+HOME_URL="https://github.com/josephleschajoffical/Etern"
+SUPPORT_URL="https://github.com/josephleschajoffical/Etern"
+BUG_REPORT_URL="https://github.com/josephleschajoffical/Etern/issues"
+LOGO=etern
+EOF
+ln -sf /usr/lib/os-release /etc/os-release
+
+cat > /etc/lsb-release <<'EOF'
+DISTRIB_ID=Etern
+DISTRIB_RELEASE=1.0
+DISTRIB_CODENAME=etern
+DISTRIB_DESCRIPTION="Etern Security OS 1.0"
+EOF
+
+printf 'Etern Security OS 1.0 \\n \\l\n\n' > /etc/issue
+printf 'Etern Security OS 1.0\n' > /etc/issue.net
+
+# logo mostrato da GNOME in "Informazioni di sistema"
+mkdir -p /usr/share/pixmaps /usr/share/icons/hicolor/256x256/apps
+for s in /usr/share/etern/etern-logo.png /usr/share/pixmaps/etern.png; do
+    [ -f "$s" ] && cp -f "$s" /usr/share/pixmaps/etern.png && \
+        cp -f "$s" /usr/share/icons/hicolor/256x256/apps/etern.png && break
+done
+
+# nome della distribuzione dove lo usano i programmi
+if [ -f /etc/apt/sources.list.d/debian.sources ]; then :; fi
+exit 0
