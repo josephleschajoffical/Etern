@@ -28,3 +28,8 @@ keepassxc
 zenity
 fonts-noto-core
 fonts-noto-mono
+pipewire
+pipewire-audio
+libspa-0.2-bluetooth
+rfkill
+iw
