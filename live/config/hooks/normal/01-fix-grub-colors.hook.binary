@@ -6,5 +6,8 @@ for g in "$B/boot/grub/grub.cfg" "$B/boot/grub/config.cfg" "$B/boot/grub/loopbac
     [ -f "$g" ] || continue
     sed -i '/^set menu_color_normal=/d; /^set menu_color_highlight=/d; /^set color_normal=/d' "$g"
     sed -i '1i set menu_color_normal=white/black\nset menu_color_highlight=black/cyan\nset color_normal=white/black' "$g"
+    # lo sfondo si adatta a qualsiasi risoluzione dello schermo
+    sed -i 's#^background_image .*#background_image -m stretch /boot/grub/splash.png#' "$g"
+    grep -q '^background_image' "$g" || sed -i '1i insmod png\nbackground_image -m stretch /boot/grub/splash.png' "$g"
 done
 exit 0
