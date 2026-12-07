@@ -1,0 +1,10 @@
+#!/bin/sh
+# Etern Security OS - colori leggibili nel menu di GRUB (dopo la generazione del bootloader)
+set -e
+B=binary; [ -d "$B/boot" ] || B=.
+for g in "$B/boot/grub/grub.cfg" "$B/boot/grub/config.cfg" "$B/boot/grub/loopback.cfg"; do
+    [ -f "$g" ] || continue
+    sed -i '/^set menu_color_normal=/d; /^set menu_color_highlight=/d; /^set color_normal=/d' "$g"
+    sed -i '1i set menu_color_normal=white/black\nset menu_color_highlight=black/cyan\nset color_normal=white/black' "$g"
+done
+exit 0

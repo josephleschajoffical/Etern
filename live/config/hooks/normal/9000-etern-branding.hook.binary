@@ -8,7 +8,7 @@ for d in "$B/boot/grub" "$B/isolinux" "$B/EFI"; do
     for f in $(grep -rIl -E "Debian|trixie" "$d" 2>/dev/null); do
         sed -i 's/Debian GNU\/Linux 13 (trixie)/Etern Security OS/g; s/Debian GNU\/Linux/Etern Security OS/g; s/Debian Live/Etern Security OS/g; s/Debian/Etern/g' "$f"
     done
-    find "$d" -type f -name '*.png' | while read -r p; do
+    find "$d" -type f -name '*.png' ! -path '*/themes/*' | while read -r p; do
         w="$(identify -format '%w' "$p" 2>/dev/null || echo 0)"
         h="$(identify -format '%h' "$p" 2>/dev/null || echo 0)"
         if [ "$w" -ge 600 ]; then
@@ -32,20 +32,6 @@ for i in "$B/isolinux/isolinux.cfg" "$B/isolinux/menu.cfg" "$B/isolinux/stdmenu.
     sed -i 's/^menu title .*/menu title Etern Security OS 1.0/' "$i"
 done
 
-
-# --- Tema GRUB (BIOS e UEFI) ---
-TH="$B/boot/grub/themes/etern"
-if [ -d "$TH" ]; then
-    # font necessario al tema
-    for f in /usr/share/grub/unicode.pf2 /boot/grub/fonts/unicode.pf2; do
-        [ -f "$f" ] && cp -f "$f" "$TH/unicode.pf2" && break
-    done
-    for g in "$B/boot/grub/grub.cfg" "$B/boot/grub/config.cfg" "$B/boot/grub/loopback.cfg"; do
-        [ -f "$g" ] || continue
-        sed -i '/^insmod \(all_video\|gfxterm\|png\|font\)$/d; /^set gfxmode/d; /^set theme=/d; /^terminal_output/d; /^loadfont/d; /^background_image/d' "$g"
-        sed -i '1i insmod all_video\ninsmod gfxterm\ninsmod png\ninsmod font\nset gfxmode=auto\nloadfont ($root)/boot/grub/themes/etern/unicode.pf2\nterminal_output gfxterm\nset theme=($root)/boot/grub/themes/etern/theme.txt\nexport theme' "$g"
-    done
-fi
 
 rm -rf "$SRC"
 exit 0
