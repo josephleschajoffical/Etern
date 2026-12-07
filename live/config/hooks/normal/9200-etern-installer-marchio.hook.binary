@@ -1,0 +1,24 @@
+#!/bin/sh
+# Marchio Etern anche nelle schermate dell'installer (al posto di "debian 13")
+set -e
+B=binary; [ -d "$B/boot" ] || B=.
+LOGO="$B/etern-installer-logo.png"
+[ -f "$LOGO" ] || exit 0
+
+for IRD in "$B"/install/gtk/initrd.gz "$B"/install/initrd.gz; do
+    [ -f "$IRD" ] || continue
+    T="$(mktemp -d)"; cur="$(pwd)"
+    mkdir -p "$T/root"
+    ( cd "$T/root" && gzip -dc "$cur/$IRD" | cpio -idm --quiet ) || { rm -rf "$T"; continue; }
+    for p in usr/share/graphics/logo_installer.png usr/share/graphics/logo_debian.png; do
+        [ -f "$T/root/$p" ] && cp -f "$cur/$LOGO" "$T/root/$p"
+    done
+    # testi: Debian -> Etern Security OS
+    for f in $(grep -rIl "Debian GNU/Linux" "$T/root/usr/share/" 2>/dev/null | head -50); do
+        sed -i 's#Debian GNU/Linux#Etern Security OS#g' "$f" 2>/dev/null || true
+    done
+    ( cd "$T/root" && find . | cpio -o -H newc --quiet | gzip -9 > "$cur/$IRD.new" ) && mv -f "$cur/$IRD.new" "$cur/$IRD"
+    rm -rf "$T"
+done
+rm -f "$LOGO"
+exit 0

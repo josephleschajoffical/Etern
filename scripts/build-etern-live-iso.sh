@@ -63,6 +63,7 @@ chmod 755 "${WORK_DIR}"/config/hooks/binary/*.hook.binary 2>/dev/null || true
 mkdir -p "${WORK_DIR}/config/includes.binary/boot/grub" "${WORK_DIR}/config/includes.binary/isolinux"
 cp -f "${ASSETS_DIR}/etern-splash-800x600.png" "${WORK_DIR}/config/includes.binary/boot/grub/splash.png"
 cp -f "${ASSETS_DIR}/etern-splash-800x600.png" "${WORK_DIR}/config/includes.binary/isolinux/splash.png"
+cp -f "${ASSETS_DIR}/etern-installer-logo.png" "${WORK_DIR}/config/includes.binary/etern-installer-logo.png"
 
 # Un pacchetto che non esiste (o non e' nell'archivio) NON ferma la build
 echo ">>> [3/6] Controllo dei pacchetti..."
