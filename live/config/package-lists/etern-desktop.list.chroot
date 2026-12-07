@@ -33,3 +33,14 @@ pipewire-audio
 libspa-0.2-bluetooth
 rfkill
 iw
+loupe
+eog
+evince
+file-roller
+gnome-text-editor
+nautilus
+gvfs
+gvfs-backends
+ffmpegthumbnailer
+gnome-sushi
+totem
