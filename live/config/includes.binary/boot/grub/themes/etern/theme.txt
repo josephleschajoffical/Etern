@@ -2,7 +2,6 @@
 desktop-image: "background.png"
 desktop-color: "#060a16"
 title-text: ""
-terminal-font: "Unicode Regular 16"
 terminal-left: "10%"
 terminal-top: "25%"
 terminal-width: "80%"
@@ -13,7 +12,6 @@ terminal-height: "60%"
     top = 38%
     width = 70%
     height = 40%
-    item_font = "Unicode Regular 16"
     item_color = "#cfe6ff"
     selected_item_color = "#06202e"
     selected_item_pixmap_style = "select_*.png"
@@ -33,7 +31,6 @@ terminal-height: "60%"
     show_text = true
     text = "Avvio automatico fra %d s"
     text_color = "#9fd8ff"
-    font = "Unicode Regular 16"
     bar_style = "progress_bar_*.png"
     highlight_style = "progress_highlight_*.png"
 }
