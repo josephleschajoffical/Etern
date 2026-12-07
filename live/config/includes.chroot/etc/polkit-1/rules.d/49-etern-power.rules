@@ -1,0 +1,12 @@
+/* Etern Security OS: riavvio e spegnimento consentiti all'utente locale */
+polkit.addRule(function(action, subject) {
+    if (subject.local && subject.active &&
+        (action.id.indexOf("org.freedesktop.login1.reboot") === 0 ||
+         action.id.indexOf("org.freedesktop.login1.power-off") === 0 ||
+         action.id.indexOf("org.freedesktop.login1.suspend") === 0 ||
+         action.id.indexOf("org.freedesktop.login1.hibernate") === 0 ||
+         action.id.indexOf("org.freedesktop.NetworkManager.") === 0 ||
+         action.id.indexOf("org.freedesktop.udisks2.") === 0)) {
+        return polkit.Result.YES;
+    }
+});

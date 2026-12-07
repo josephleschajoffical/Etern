@@ -54,3 +54,17 @@ firmware-iwlwifi
 firmware-realtek
 firmware-atheros
 python3-systemd
+polkitd
+pkexec
+firmware-brcm80211
+firmware-mediatek
+firmware-ath9k-htc
+firmware-libertas
+firmware-ti-connectivity
+firmware-sof-signed
+rfkill
+wireless-regdb
+locales
+task-italian
+firmware-amd-graphics
+firmware-intel-graphics

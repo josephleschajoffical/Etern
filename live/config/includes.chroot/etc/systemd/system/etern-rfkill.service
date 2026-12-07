@@ -1,0 +1,12 @@
+[Unit]
+Description=Etern: sblocca le radio (WiFi/Bluetooth)
+After=systemd-udev-settle.service
+Wants=systemd-udev-settle.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/rfkill unblock all
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
