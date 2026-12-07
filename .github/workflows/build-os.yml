@@ -25,6 +25,34 @@ jobs:
           chmod +x scripts/build-etern-live-iso.sh
           docker run --rm --privileged -v "$PWD":/work -w /work debian:trixie sh scripts/build-etern-live-iso.sh
 
+
+      - name: Provo la ISO in una macchina virtuale e faccio lo screenshot
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qemu-system-x86 ovmf netpbm socat
+          mkdir -p prove
+          # avvio UEFI, screenshot del menu dopo 25 secondi e del desktop dopo 150
+          ( qemu-system-x86_64 -machine q35 -m 3072 -smp 2 \
+            -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE.fd \
+            -cdrom etern-security-os-1.0-amd64.iso -boot d \
+            -display none -vnc :1 -monitor unix:/tmp/mon,server,nowait && true ) &
+          sleep 25
+          echo "screendump prove/menu.ppm" | socat - unix-connect:/tmp/mon || true
+          sleep 125
+          echo "screendump prove/desktop.ppm" | socat - unix-connect:/tmp/mon || true
+          for f in prove/*.ppm; do [ -f "$f" ] && pnmtopng "$f" > "${f%.ppm}.png"; done
+          rm -f prove/*.ppm
+          ls -l prove || true
+          pkill qemu-system-x86_64 || true
+
+      - name: Carica gli screenshot della prova
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: etern-prova-avvio
+          path: prove/
+          if-no-files-found: warn
+
       - name: Carica ISO scaricabile su GitHub
         uses: actions/upload-artifact@v4
         with:

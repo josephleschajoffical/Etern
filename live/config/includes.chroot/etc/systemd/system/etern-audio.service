@@ -1,0 +1,11 @@
+[Unit]
+Description=Etern: togli il muto all'audio
+After=sound.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'for c in 0 1 2; do /usr/bin/amixer -c $c -q sset Master unmute 80% 2>/dev/null; /usr/bin/amixer -c $c -q sset Speaker unmute 80% 2>/dev/null; /usr/bin/amixer -c $c -q sset Headphone unmute 80% 2>/dev/null; done; /sbin/alsactl store 2>/dev/null || true'
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -57,4 +57,7 @@ polkit.addRule(function(action, subject) {
     }
 });
 EOF
+# 6) Audio: pipewire per tutti e volume non in muto
+systemctl --global enable pipewire pipewire-pulse wireplumber 2>/dev/null || true
+systemctl enable etern-audio.service 2>/dev/null || true
 exit 0
