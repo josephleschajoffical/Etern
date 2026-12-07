@@ -68,3 +68,8 @@ locales
 task-italian
 firmware-amd-graphics
 firmware-intel-graphics
+firmware-linux-nonfree
+firmware-marvell-prestera
+firmware-zd1211
+firmware-samsung
+firmware-qlogic
