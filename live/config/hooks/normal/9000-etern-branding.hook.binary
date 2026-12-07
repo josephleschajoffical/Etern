@@ -18,5 +18,19 @@ for d in "$B/boot/grub" "$B/isolinux" "$B/EFI"; do
         fi
     done
 done
+
+# Conto alla rovescia e titolo del menu
+for g in "$B/boot/grub/grub.cfg" "$B/boot/grub/config.cfg"; do
+    [ -f "$g" ] || continue
+    sed -i '/^set timeout/d; /^set timeout_style/d' "$g"
+    sed -i '1i set timeout=10\nset timeout_style=menu\nset menu_color_normal=white/black\nset menu_color_highlight=black/light-cyan' "$g"
+done
+for i in "$B/isolinux/isolinux.cfg" "$B/isolinux/menu.cfg" "$B/isolinux/stdmenu.cfg"; do
+    [ -f "$i" ] || continue
+    sed -i 's/^timeout .*/timeout 100/' "$i"
+    grep -q '^timeout ' "$i" || echo 'timeout 100' >> "$i"
+    sed -i 's/^menu title .*/menu title Etern Security OS 1.0/' "$i"
+done
+
 rm -rf "$SRC"
 exit 0
