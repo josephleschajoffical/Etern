@@ -35,4 +35,13 @@ for i in "$B/isolinux/live.cfg" "$B/isolinux/menu.cfg" "$B/isolinux/install.cfg"
         { print }
     ' "$i" > "$i.tmp" && mv "$i.tmp" "$i"
 done
+# --- Nomi delle voci come su Tails: il nome del sistema, non "Live system" ---
+for g in "$B/boot/grub/grub.cfg" "$B/boot/grub/config.cfg" "$B/boot/grub/live.cfg" "$B/boot/grub/loopback.cfg"; do
+    [ -f "$g" ] || continue
+    sed -i 's/menuentry "Live system (amd64)"/menuentry "Etern Security OS 1.0"/; s/menuentry "Live system[^"]*"/menuentry "Etern Security OS 1.0"/; s/menuentry "Start installer"/menuentry "Installa Etern Security OS"/; s/menuentry "Utilities[^"]*"/menuentry "Strumenti..."/' "$g"
+done
+for i in "$B/isolinux/live.cfg" "$B/isolinux/menu.cfg" "$B/isolinux/install.cfg"; do
+    [ -f "$i" ] || continue
+    sed -i 's/^\([[:space:]]*menu label[[:space:]]*\).*Live system.*/\1Etern Security OS 1.0/; s/^\([[:space:]]*menu label[[:space:]]*\).*Start installer.*/\1Installa Etern Security OS/; s/^\([[:space:]]*menu label[[:space:]]*\).*Utilities.*/\1Strumenti.../' "$i"
+done
 exit 0
