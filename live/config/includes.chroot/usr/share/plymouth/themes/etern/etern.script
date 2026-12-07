@@ -10,6 +10,10 @@ for (i = 0; i < frames; i++) {
     sc = (h * 0.45) / raw.GetHeight();
     img[i] = raw.Scale(raw.GetWidth() * sc, h * 0.45);
 }
+sfondo_raw = Image("sfondo.png");
+sfondo = Sprite(sfondo_raw.Scale(w, h));
+sfondo.SetX(0); sfondo.SetY(0); sfondo.SetZ(-100);
+
 sprite = Sprite();
 sprite.SetX(w / 2 - img[0].GetWidth() / 2);
 sprite.SetY(h / 2 - img[0].GetHeight() / 2);
