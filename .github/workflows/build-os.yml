@@ -32,8 +32,10 @@ jobs:
           sudo apt-get install -y -qq qemu-system-x86 ovmf netpbm socat
           mkdir -p prove
           # avvio UEFI, screenshot del menu dopo 25 secondi e del desktop dopo 150
+          OVMF="$(ls /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/OVMF/OVMF_CODE.fd /usr/share/ovmf/OVMF.fd 2>/dev/null | head -1)"
+          echo "firmware UEFI: $OVMF"
           ( qemu-system-x86_64 -machine q35 -m 3072 -smp 2 \
-            -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE.fd \
+            ${OVMF:+-drive if=pflash,format=raw,readonly=on,file=$OVMF} \
             -cdrom etern-security-os-1.0-amd64.iso -boot d \
             -display none -vnc :1 -monitor unix:/tmp/mon,server,nowait && true ) &
           sleep 25
@@ -43,7 +45,7 @@ jobs:
           for f in prove/*.ppm; do [ -f "$f" ] && pnmtopng "$f" > "${f%.ppm}.png"; done
           rm -f prove/*.ppm
           ls -l prove || true
-          pkill qemu-system-x86_64 || true
+          pkill -f qemu-system-x86_64 || true
 
       - name: Carica gli screenshot della prova
         if: always()
