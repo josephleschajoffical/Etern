@@ -1,0 +1,60 @@
+#!/bin/sh
+# Etern Security OS - GNOME: servizi, rete, lingua italiana, tema scuro, spegnimento
+set -e
+
+# 1) Servizi
+systemctl enable gdm3 2>/dev/null || true
+systemctl enable NetworkManager 2>/dev/null || true
+systemctl disable lightdm 2>/dev/null || true
+systemctl disable networking 2>/dev/null || true
+systemctl set-default graphical.target 2>/dev/null || true
+
+# 2) Rete: lasciare il WiFi a NetworkManager
+cat > /etc/network/interfaces <<'EOF'
+auto lo
+iface lo inet loopback
+EOF
+
+# 3) Lingua italiana
+sed -i 's/^# *it_IT.UTF-8 UTF-8/it_IT.UTF-8 UTF-8/' /etc/locale.gen 2>/dev/null || true
+grep -q '^it_IT.UTF-8 UTF-8' /etc/locale.gen 2>/dev/null || echo 'it_IT.UTF-8 UTF-8' >> /etc/locale.gen
+locale-gen 2>/dev/null || true
+update-locale LANG=it_IT.UTF-8 LANGUAGE=it_IT:it 2>/dev/null || true
+
+# 4) dconf: tema scuro, icone Papirus, orologio con i secondi
+mkdir -p /etc/dconf/profile /etc/dconf/db/local.d
+cat > /etc/dconf/profile/user <<'EOF'
+user-db:user
+system-db:local
+EOF
+cat > /etc/dconf/db/local.d/00-etern-gnome <<'EOF'
+[org/gnome/desktop/interface]
+color-scheme='prefer-dark'
+gtk-theme='Adwaita-dark'
+icon-theme='Papirus-Dark'
+clock-show-seconds=true
+clock-show-date=true
+font-name='Noto Sans 11'
+
+[org/gnome/desktop/background]
+picture-uri='file:///usr/share/backgrounds/etern/etern-wallpaper.png'
+picture-uri-dark='file:///usr/share/backgrounds/etern/etern-wallpaper.png'
+picture-options='zoom'
+
+[org/gnome/desktop/screensaver]
+picture-uri='file:///usr/share/backgrounds/etern/etern-wallpaper.png'
+EOF
+dconf update 2>/dev/null || true
+
+# 5) Riavvia e Spegni senza password
+mkdir -p /etc/polkit-1/rules.d
+cat > /etc/polkit-1/rules.d/50-allow-power.rules <<'EOF'
+/* Etern Security OS: spegnimento e riavvio consentiti all'utente locale */
+polkit.addRule(function(action, subject) {
+    if (subject.local && subject.active &&
+        action.id.indexOf("org.freedesktop.login1.") === 0) {
+        return polkit.Result.YES;
+    }
+});
+EOF
+exit 0

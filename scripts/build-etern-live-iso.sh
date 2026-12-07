@@ -58,7 +58,8 @@ copy_asset "${ASSETS_DIR}/etern-boot-animation.mp4" "${CHROOT_INC}/usr/share/ete
 # Permessi degli strumenti
 chmod 755 "${CHROOT_INC}"/usr/local/sbin/etern-* "${CHROOT_INC}"/usr/local/bin/etern-*
 chmod 440 "${CHROOT_INC}"/etc/sudoers.d/etern "${CHROOT_INC}"/etc/sudoers.d/etern-live
-chmod 755 "${WORK_DIR}"/config/hooks/live/*.hook.chroot "${WORK_DIR}"/config/hooks/normal/*.hook.binary
+chmod 755 "${WORK_DIR}"/config/hooks/live/*.hook.chroot "${WORK_DIR}"/config/hooks/normal/*.hook.binary 2>/dev/null || true
+chmod 755 "${WORK_DIR}"/config/hooks/binary/*.hook.binary 2>/dev/null || true
 mkdir -p "${WORK_DIR}/config/includes.binary/etern"
 cp -f "${ASSETS_DIR}/etern-boot-bg.png" "${WORK_DIR}/config/includes.binary/etern/etern-bg.png"
 cp -f "${ASSETS_DIR}/etern-logo.png" "${WORK_DIR}/config/includes.binary/etern/etern-logo.png"
@@ -103,10 +104,12 @@ lb config \
 
 # Menu di avvio con il marchio Etern (se qualcosa non va, la build continua)
 if [ -d /usr/share/live/build/bootloaders ]; then
-    cp -a /usr/share/live/build/bootloaders config/bootloaders || true
-    find config/bootloaders -name 'splash.png' | while read -r s; do
-        size="$(identify -format '%wx%h' "$s" 2>/dev/null || echo 640x480)"
-        convert "${ASSETS_DIR}/etern-boot-bg.png" -resize "${size}^" -gravity center -extent "${size}" "$s" 2>/dev/null || true
+    cp -a /usr/share/live/build/bootloaders/. config/bootloaders/ 2>/dev/null || true
+    # i nostri splash.png hanno la precedenza su quelli del sistema
+    for d in isolinux grub-pc grub-efi; do
+        [ -f "${REPO_DIR}/live/config/bootloaders/$d/splash.png" ] && \
+            mkdir -p "config/bootloaders/$d" && \
+            cp -f "${REPO_DIR}/live/config/bootloaders/$d/splash.png" "config/bootloaders/$d/splash.png"
     done
     find config/bootloaders -type f \( -name '*.cfg' -o -name '*.in' \) -exec \
         sed -i 's/Debian GNU\/Linux/Etern Security OS/g; s/Debian Live/Etern Security OS/g; s/Debian/Etern/g' {} + 2>/dev/null || true

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Abilita servizi Etern e il desktop
 systemctl enable etern-live.service 2>/dev/null || true
-systemctl enable lightdm.service 2>/dev/null || true
+systemctl enable gdm3.service 2>/dev/null || true
 systemctl set-default graphical.target 2>/dev/null || true
 systemctl enable etern-rfkill.service 2>/dev/null || true
 sed -i 's/^# *it_IT.UTF-8 UTF-8/it_IT.UTF-8 UTF-8/' /etc/locale.gen 2>/dev/null || true
