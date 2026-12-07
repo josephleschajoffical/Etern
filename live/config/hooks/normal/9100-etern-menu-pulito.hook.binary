@@ -1,0 +1,38 @@
+#!/bin/sh
+# Menu di avvio pulito: solo le voci utili, come Kali o Tails
+set -e
+B=binary; [ -d "$B/boot" ] || B=.
+
+# --- GRUB (UEFI) ---
+for g in "$B/boot/grub/grub.cfg" "$B/boot/grub/config.cfg" "$B/boot/grub/live.cfg" "$B/boot/grub/loopback.cfg"; do
+    [ -f "$g" ] || continue
+    awk '
+        /^[[:space:]]*(menuentry|submenu)[[:space:]]/ {
+            titolo = $0; blocco = $0
+            prof = gsub(/\{/,"{") - gsub(/\}/,"}")
+            while (prof > 0 && (getline riga) > 0) {
+                blocco = blocco "\n" riga
+                prof += gsub(/\{/,"{",riga) - gsub(/\}/,"}",riga)
+            }
+            if (titolo ~ /fail-safe|speech|kernel [0-9]/) next
+            print blocco
+            next
+        }
+        { print }
+    ' "$g" > "$g.tmp" && mv "$g.tmp" "$g"
+done
+
+# --- isolinux (BIOS) ---
+for i in "$B/isolinux/live.cfg" "$B/isolinux/menu.cfg" "$B/isolinux/install.cfg"; do
+    [ -f "$i" ] || continue
+    awk '
+        /^label / { tieni = ($0 ~ /fail-safe|speech|kernel-[0-9]|failsafe/) ? 0 : 1 }
+        /^[^[:space:]]/ && !/^label / { tieni = 1 }
+        { if (tieni) print }
+    ' "$i" > "$i.tmp" && mv "$i.tmp" "$i"
+    awk '
+        /^[[:space:]]*(label|menu label)/ { }
+        { print }
+    ' "$i" > "$i.tmp" && mv "$i.tmp" "$i"
+done
+exit 0
