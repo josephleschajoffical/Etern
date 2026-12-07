@@ -93,7 +93,7 @@ lb config \
     --iso-publisher "Etern Security OS" \
     --iso-volume "ETERN_OS" \
     --image-name "etern-security-os" \
-    --bootappend-live "boot=live components quiet splash hostname=etern username=admin noxautologin apparmor=1 security=apparmor slab_nomerge init_on_alloc=1 init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on vsyscall=none debugfs=off" \
+    --bootappend-live "boot=live components quiet splash hostname=etern username=admin noxautologin locales=it_IT.UTF-8 keyboard-layouts=it keyboard-model=pc105 timezone=Europe/Rome utc=no apparmor=1 security=apparmor slab_nomerge init_on_alloc=1 init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on vsyscall=none debugfs=off" \
     --memtest none \
     --win32-loader false \
     --apt-recommends false \
