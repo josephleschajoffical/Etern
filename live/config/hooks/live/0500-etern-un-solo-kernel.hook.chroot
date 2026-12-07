@@ -1,0 +1,11 @@
+#!/bin/sh
+# Un solo kernel: il menu di avvio mostrava la stessa voce per due versioni
+set -e
+NEW="$(ls -1 /boot/vmlinuz-* 2>/dev/null | sed 's#.*/vmlinuz-##' | sort -V | tail -1)"
+[ -n "$NEW" ] || exit 0
+for v in $(ls -1 /boot/vmlinuz-* 2>/dev/null | sed 's#.*/vmlinuz-##'); do
+    [ "$v" = "$NEW" ] && continue
+    DEBIAN_FRONTEND=noninteractive apt-get -y purge "linux-image-$v" >/dev/null 2>&1 || true
+done
+DEBIAN_FRONTEND=noninteractive apt-get -y autoremove --purge >/dev/null 2>&1 || true
+exit 0
