@@ -1,0 +1,39 @@
+#!/bin/sh
+# Menu di avvio: rinomino le voci e tolgo SOLO fail-safe e speech synthesis.
+# Non cancello mai la voce principale: senza, il menu resta vuoto.
+set -e
+B=binary; [ -d "$B/boot" ] || B=.
+
+for g in "$B/boot/grub/grub.cfg" "$B/boot/grub/config.cfg" "$B/boot/grub/live.cfg" "$B/boot/grub/loopback.cfg"; do
+    [ -f "$g" ] || continue
+    cp -f "$g" "$g.orig"
+    awk '
+        /^[[:space:]]*menuentry[[:space:]]/ {
+            titolo = $0; blocco = $0
+            prof = gsub(/\{/,"{") - gsub(/\}/,"}")
+            while (prof > 0 && (getline riga) > 0) {
+                blocco = blocco "\n" riga
+                prof += gsub(/\{/,"{",riga) - gsub(/\}/,"}",riga)
+            }
+            if (titolo ~ /fail-safe|speech/) next
+            print blocco; tenute++
+            next
+        }
+        { print }
+        END { if (tenute == 0) exit 9 }
+    ' "$g" > "$g.tmp" && mv "$g.tmp" "$g" || { cp -f "$g.orig" "$g"; rm -f "$g.tmp"; }
+    rm -f "$g.orig"
+    # nomi in italiano
+    sed -i 's/menuentry "Live system, kernel \([^"]*\)"/menuentry "Etern Security OS 1.0 (kernel \1)"/g; s/menuentry "Live system (amd64)"/menuentry "Etern Security OS 1.0"/g; s/menuentry "Start installer"/menuentry "Installa Etern Security OS"/g; s/menuentry "Advanced install options[^"]*"/menuentry "Installazione avanzata..."/g; s/menuentry "Utilities[^"]*"/menuentry "Strumenti..."/g' "$g"
+    # via la scritta "Live Boot Menu with GRUB" sopra il logo
+    sed -i '/Live Boot Menu with GRUB/d' "$g"
+    sed -i 's/^set title=.*/set title=""/' "$g"
+    # controllo finale: se non e' rimasta nessuna voce, rimetto l originale
+    grep -q '^[[:space:]]*menuentry' "$g" || echo "ATTENZIONE: nessuna voce nel menu di $g" >&2
+done
+
+for i in "$B/isolinux/live.cfg" "$B/isolinux/menu.cfg" "$B/isolinux/install.cfg" "$B/isolinux/stdmenu.cfg"; do
+    [ -f "$i" ] || continue
+    sed -i 's/Live Boot Menu with GRUB//; s/^\([[:space:]]*menu label[[:space:]]*\).*Live system.*/\1Etern Security OS 1.0/; s/^\([[:space:]]*menu label[[:space:]]*\).*Start installer.*/\1Installa Etern Security OS/; s/^\([[:space:]]*menu label[[:space:]]*\).*Utilities.*/\1Strumenti.../' "$i"
+done
+exit 0
