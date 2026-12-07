@@ -43,6 +43,13 @@ jobs:
           sleep 125
           echo "screendump prove/desktop.ppm" | socat - unix-connect:/tmp/mon || true
           for f in prove/*.ppm; do [ -f "$f" ] && pnmtopng "$f" > "${f%.ppm}.png"; done
+          # scrivo nel log cosa si vede, cosi posso controllarlo senza scaricare
+          sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-ita || true
+          for f in prove/*.png; do
+            echo "===== TESTO VISIBILE IN $f ====="
+            tesseract "$f" - -l ita+eng 2>/dev/null | grep -v '^[[:space:]]*$' || echo "(nessun testo riconosciuto)"
+            echo "===== FINE $f ====="
+          done
           rm -f prove/*.ppm
           ls -l prove || true
           pkill -f qemu-system-x86_64 || true
