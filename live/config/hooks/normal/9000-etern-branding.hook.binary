@@ -1,8 +1,6 @@
 #!/bin/sh
 # Marchio Etern nel menu di avvio (UEFI grub e BIOS isolinux): niente Debian, niente elmetto.
 B=binary; [ -d "$B/boot" ] || B=.
-SRC="$B/etern"
-BG="$SRC/etern-bg.png"; LG="$SRC/etern-logo.png"
 for d in "$B/boot/grub" "$B/isolinux" "$B/EFI"; do
     [ -d "$d" ] || continue
     for f in $(grep -rIl -E "Debian|trixie" "$d" 2>/dev/null); do
@@ -24,5 +22,4 @@ for i in "$B/isolinux/isolinux.cfg" "$B/isolinux/menu.cfg" "$B/isolinux/stdmenu.
 done
 
 
-rm -rf "$SRC"
 exit 0

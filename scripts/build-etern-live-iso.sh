@@ -60,11 +60,9 @@ chmod 755 "${CHROOT_INC}"/usr/local/sbin/etern-* "${CHROOT_INC}"/usr/local/bin/e
 chmod 440 "${CHROOT_INC}"/etc/sudoers.d/etern "${CHROOT_INC}"/etc/sudoers.d/etern-live
 chmod 755 "${WORK_DIR}"/config/hooks/live/*.hook.chroot "${WORK_DIR}"/config/hooks/normal/*.hook.binary 2>/dev/null || true
 chmod 755 "${WORK_DIR}"/config/hooks/binary/*.hook.binary 2>/dev/null || true
-mkdir -p "${WORK_DIR}/config/includes.binary/etern" "${WORK_DIR}/config/includes.binary/boot/grub" "${WORK_DIR}/config/includes.binary/isolinux"
+mkdir -p "${WORK_DIR}/config/includes.binary/boot/grub" "${WORK_DIR}/config/includes.binary/isolinux"
 cp -f "${ASSETS_DIR}/etern-splash-800x600.png" "${WORK_DIR}/config/includes.binary/boot/grub/splash.png"
 cp -f "${ASSETS_DIR}/etern-splash-800x600.png" "${WORK_DIR}/config/includes.binary/isolinux/splash.png"
-cp -f "${ASSETS_DIR}/etern-boot-bg.png" "${WORK_DIR}/config/includes.binary/etern/etern-bg.png"
-cp -f "${ASSETS_DIR}/etern-logo.png" "${WORK_DIR}/config/includes.binary/etern/etern-logo.png"
 
 # Un pacchetto che non esiste (o non e' nell'archivio) NON ferma la build
 echo ">>> [3/6] Controllo dei pacchetti..."
