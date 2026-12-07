@@ -14,7 +14,8 @@ for g in "$B/boot/grub/grub.cfg" "$B/boot/grub/config.cfg" "$B/boot/grub/live.cf
                 blocco = blocco "\n" riga
                 prof += gsub(/\{/,"{",riga) - gsub(/\}/,"}",riga)
             }
-            if (titolo ~ /fail-safe|speech|kernel [0-9]/) next
+            if (titolo ~ /fail-safe|speech/) next
+            if (titolo ~ /Live system \(amd64\)/) next
             print blocco
             next
         }
@@ -26,7 +27,7 @@ done
 for i in "$B/isolinux/live.cfg" "$B/isolinux/menu.cfg" "$B/isolinux/install.cfg"; do
     [ -f "$i" ] || continue
     awk '
-        /^label / { tieni = ($0 ~ /fail-safe|speech|kernel-[0-9]|failsafe/) ? 0 : 1 }
+        /^label / { tieni = ($0 ~ /fail-safe|speech|failsafe|^label live$/) ? 0 : 1 }
         /^[^[:space:]]/ && !/^label / { tieni = 1 }
         { if (tieni) print }
     ' "$i" > "$i.tmp" && mv "$i.tmp" "$i"
@@ -38,7 +39,7 @@ done
 # --- Nomi delle voci come su Tails: il nome del sistema, non "Live system" ---
 for g in "$B/boot/grub/grub.cfg" "$B/boot/grub/config.cfg" "$B/boot/grub/live.cfg" "$B/boot/grub/loopback.cfg"; do
     [ -f "$g" ] || continue
-    sed -i 's/menuentry "Live system (amd64)"/menuentry "Etern Security OS 1.0"/; s/menuentry "Live system[^"]*"/menuentry "Etern Security OS 1.0"/; s/menuentry "Start installer"/menuentry "Installa Etern Security OS"/; s/menuentry "Utilities[^"]*"/menuentry "Strumenti..."/' "$g"
+    sed -i 's/menuentry "Live system, kernel \([^"]*\)"/menuentry "Etern Security OS 1.0 (kernel \1)"/; s/menuentry "Start installer"/menuentry "Installa Etern Security OS"/; s/menuentry "Utilities[^"]*"/menuentry "Strumenti..."/' "$g"
 done
 for i in "$B/isolinux/live.cfg" "$B/isolinux/menu.cfg" "$B/isolinux/install.cfg"; do
     [ -f "$i" ] || continue
