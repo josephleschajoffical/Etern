@@ -30,7 +30,6 @@ nmap
 tcpdump
 wireguard-tools
 network-manager
-locales-all
 console-setup
 keyboard-configuration
 # Per l'installatore su disco
@@ -59,8 +58,6 @@ pkexec
 firmware-brcm80211
 firmware-mediatek
 firmware-ath9k-htc
-firmware-libertas
-firmware-ti-connectivity
 firmware-sof-signed
 rfkill
 wireless-regdb
@@ -69,7 +66,3 @@ task-italian
 firmware-amd-graphics
 firmware-intel-graphics
 firmware-linux-nonfree
-firmware-marvell-prestera
-firmware-zd1211
-firmware-samsung
-firmware-qlogic
