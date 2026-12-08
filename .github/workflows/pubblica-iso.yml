@@ -1,0 +1,52 @@
+name: pubblica-iso
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Numero della build che contiene la ISO"
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  pubblica:
+    name: Pubblica la ISO come Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prendi la ISO dalla build
+        uses: actions/download-artifact@v4
+        with:
+          name: etern-security-os-iso
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: iso
+
+      - name: Taglia in pezzi e calcola le impronte
+        run: |
+          cd iso
+          ls -l
+          ISO=etern-security-os-1.0-amd64.iso
+          sha256sum "$ISO" > etern-security-os-1.0-amd64.iso.sha256
+          cat etern-security-os-1.0-amd64.iso.sha256
+          split -b 1800M -d -a 1 "$ISO" "$ISO.parte"
+          rm -f "$ISO"
+          ls -lh
+
+      - name: Pubblica
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="iso-${{ inputs.run_id }}"
+          gh release create "$TAG" iso/* \
+            --repo "${{ github.repository }}" \
+            --title "Etern Security OS 1.0 - ISO" \
+            --notes "ISO divisa in pezzi da 1,8 GB (il limite di GitHub e 2 GB per file).
+
+          Per rimetterla insieme:
+
+          Windows:  copy /b etern-security-os-1.0-amd64.iso.parte0 + etern-security-os-1.0-amd64.iso.parte1 etern-security-os-1.0-amd64.iso
+          Linux/Mac: cat etern-security-os-1.0-amd64.iso.parte* > etern-security-os-1.0-amd64.iso
+
+          Poi controlla l impronta con il file .sha256."
